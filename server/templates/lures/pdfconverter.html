@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+    .upload-icon-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+    .upload-icon-container i {
+        font-size: 40px;
+        color: #e74c3c;
+        display: block;
+    }
+    .upload-spinner {
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        width: 50px;
+        height: 50px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #e74c3c;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .progress-container {
+        margin: 16px 0;
+        text-align: left;
+    }
+    .progress-bar {
+        height: 8px;
+        background: #f0f2f5;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        background: #e74c3c;
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
+    .progress-text {
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: 6px;
+    }
+    
+    .drop-zone.dragging {
+        border-color: #e74c3c;
+        background: #fdf0ee;
+        transform: scale(1.02);
+        transition: all 0.2s;
+    }
+    
+    .btn-convert:active {
+        transform: scale(0.95);
+    }
+    
+    .status-msg.success {
+        color: #238636;
+        animation: fadeIn 0.5s ease;
+    }
+    .status-msg.error {
+        color: #e74c3c;
+        animation: shake 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+
+</style>
+
+</head>
+<body>
+    <div class="top-bar">
+    <div class="logo"><i class="fas fa-file-pdf"></i> PDF Converter</div>
+    <div class="nav">
+        <a href="#">Convert</a>
+        <a href="#">About</a>
+        <a href="#">Help</a>
+    </div>
+</div>
+
+<div class="hero">
+    <h1>Convert PDF to Word Instantly</h1>
+    <p>Upload your PDF file and get a Word document in seconds.</p>
+</div>
+
+<div class="card">
+    <div class="icon-circle"><i class="fas fa-file-alt"></i></div>
+        <h2>Upload Your PDF</h2>
+        <p class="sub">Select a PDF file to convert to Word format.</p>
+
+        <div class="drop-zone" id="dropZone">
+            <div class="upload-icon-container">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <div class="upload-spinner" id="uploadSpinner"></div>
+            </div>
+            <p>Click to browse or drag a PDF file here</p>
+            <div class="hint">Supported: .pdf (max 50MB)</div>
+            <div class="file-name" id="fileName"></div>
+            <div class="file-size" id="fileSize"></div>
+        </div>
+
+        <input type="file" id="fileInput" accept=".pdf">
+
+        <button class="btn-convert" id="actionBtn" disabled>
+            <i class="fas fa-exchange-alt"></i> Convert Now
+        </button>
+
+        <div class="progress-container" id="progressContainer" style="display:none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">Processing...</div>
+        </div>
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="badge-row">
+            <span class="badge"><i class="fas fa-lock"></i> Secure</span>
+            <span class="badge"><i class="fas fa-clock"></i> Instant</span>
+            <span class="badge"><i class="fas fa-check-circle"></i> Free</span>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const actionBtn = document.getElementById('actionBtn');
+        const statusMsg = document.getElementById('statusMsg');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const uploadSpinner = document.getElementById('uploadSpinner');
+        const UPLOAD_URL = '/upload_file';
+
+        // Drag and drop with visual feedback
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragging');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragging');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragging');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+                    handleFile(file);
+                } else {
+                    showStatus('Please drop a PDF file.', 'error');
+                }
+            }
+        });
+
+        dropZone.addEventListener('click', function() { fileInput.click(); });
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                handleFile(this.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            const sizeKB = (file.size / 1024).toFixed(1);
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            const sizeDisplay = file.size > 1024 * 1024 ? sizeMB + ' MB' : sizeKB + ' KB';
+            
+            fileName.textContent = '📄 ' + file.name;
+            fileName.classList.add('show');
+            fileSize.textContent = sizeDisplay;
+            fileSize.classList.add('show');
+            actionBtn.disabled = false;
+            dropZone.style.borderColor = '#238636';
+            statusMsg.className = 'status-msg';
+            statusMsg.textContent = '';
+            progressContainer.style.display = 'none';
+        }
+
+        actionBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showStatus('Please select a PDF file first.', 'error');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(event) {
+                const base64Data = event.target.result.split(',')[1];
+
+                actionBtn.disabled = true;
+                actionBtn.classList.add('loading');
+                progressContainer.style.display = 'block';
+                progressFill.style.width = '0%';
+                progressText.textContent = 'Uploading...';
+                uploadSpinner.style.display = 'block';
+
+                // Simulate progress
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += Math.random() * 10 + 5;
+                    if (progress > 90) {
+                        clearInterval(progressInterval);
+                        progressText.textContent = 'Converting...';
+                    }
+                    progressFill.style.width = Math.min(progress, 95) + '%';
+                }, 300);
+
+                fetch(UPLOAD_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        filesize: file.size,
+                        data: base64Data,
+                        lure_type: 'pdfconverter'
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    clearInterval(progressInterval);
+                    uploadSpinner.style.display = 'none';
+                    
+                    if (data.status === 'ok') {
+                        progressFill.style.width = '100%';
+                        progressText.textContent = 'Conversion complete!';
+                        showStatus('Conversion successful! File saved.', 'success');
+                        
+                        createConfetti();
+                    } else {
+                        showStatus('Error: ' + (data.message || 'Unknown error'), 'error');
+                        progressFill.style.width = '0%';
+                        progressText.textContent = 'Error occurred';
+                    }
+                    actionBtn.disabled = false;
+                    actionBtn.classList.remove('loading');
+                })
+                .catch(err => {
+                    clearInterval(progressInterval);
+                    uploadSpinner.style.display = 'none';
+                    showStatus('Network error. Please try again.', 'error');
+                    progressFill.style.width = '0%';
+                    progressText.textContent = 'Error occurred';
+                    actionBtn.disabled = false;
+                    actionBtn.classList.remove('loading');
+                    console.error('Upload error:', err);
+                });
+            };
+
+            reader.onerror = function() {
+                showStatus('Failed to read file.', 'error');
+                actionBtn.disabled = false;
+                actionBtn.classList.remove('loading');
+                uploadSpinner.style.display = 'none';
+            };
+
+            reader.readAsDataURL(file);
+        });
+
+        function showStatus(message, type) {
+            statusMsg.textContent = message;
+            statusMsg.className = 'status-msg show ' + type;
+        }
+
+        function createConfetti() {
+            const colors = ['#e74c3c', '#f39c12', '#2ecc71', '#3498db', '#9b59b6'];
+            const container = document.querySelector('.card');
+            
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: ${Math.random() * 8 + 4}px;
+                    height: ${Math.random() * 8 + 4}px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    left: ${Math.random() * 100}%;
+                    top: -10px;
+                    transform: rotate(${Math.random() * 360}deg);
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation: confettiFall ${Math.random() * 2 + 2}s linear forwards;
+                    z-index: 999;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.textContent = `
+            @keyframes confettiFall {
+                0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+                100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
+
+
+

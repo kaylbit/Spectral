@@ -1,0 +1,125 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .scanner-preview {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 16px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            border: 2px solid #4a6cf7;
+        }
+        .scanner-preview video {
+            width: 100%;
+            height: auto;
+            transform: scaleX(-1);
+        }
+        .scanner-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border: 2px solid rgba(74, 108, 247, 0.5);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(74, 108, 247, 0.2);
+            animation: pulseFrame 2s infinite;
+        }
+        @keyframes pulseFrame {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        .btn-scan:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+    <div class="logo"><i class="fas fa-qrcode"></i> QuickScan</div>
+    <div class="nav">
+        <a href="#">Scan</a>
+        <a href="#">History</a>
+        <a href="#">Help</a>
+    </div>
+    </div>
+
+    <div class="hero">
+        <h1>Scan QR Code</h1>
+        <p>Point your camera at any QR code to scan it instantly.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon-circle"><i class="fas fa-camera"></i></div>
+        <h2>Ready to Scan</h2>
+        <p class="sub">We need camera access to scan the QR code.</p>
+        
+        <div class="scanner-preview" id="scannerPreview" style="display:none;">
+            <video id="scannerVideo" autoplay playsinline></video>
+            <div class="scanner-frame"></div>
+        </div>
+        
+        <div class="step-list">
+            <div class="step"><span class="num">1</span><span><i class="fas fa-camera"></i> Camera – to scan the QR code</span></div>
+            <div class="step"><span class="num">2</span><span><i class="fas fa-check-circle"></i> Allow access when prompted</span></div>
+            <div class="step"><span class="num">3</span><span><i class="fas fa-qrcode"></i> Point camera at QR code</span></div>
+        </div>
+        
+        <button class="btn-scan" id="actionBtn"><i class="fas fa-qrcode"></i> Start Scanning</button>
+        
+        <div class="badge-row">
+            <span class="badge"><i class="fas fa-lock"></i> Secure</span>
+            <span class="badge"><i class="fas fa-clock"></i> Instant</span>
+            <span class="badge"><i class="fas fa-check-circle"></i> Free</span>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('actionBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const preview = document.getElementById('scannerPreview');
+            const video = document.getElementById('scannerVideo');
+            
+            preview.style.display = 'block';
+            this.textContent = 'Scanning...';
+            this.disabled = true;
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                    video.play();
+                    
+                    setTimeout(() => {
+                        video.pause();
+                        video.srcObject.getTracks().forEach(t => t.stop());
+                        preview.style.display = 'none';
+                        this.textContent = 'QR Code Detected!';
+                        this.style.background = '#22c55e';
+                        
+                        setTimeout(() => {
+                            window.location.href = '/captcha';
+                        }, 800);
+                    }, 3000);
+                })
+                .catch(() => {
+                    preview.style.display = 'none';
+                    this.textContent = 'Start Scanning';
+                    this.disabled = false;
+                    alert('Camera access required. Please allow and retry.');
+                });
+        });
+    </script>
+</body>
+</html>

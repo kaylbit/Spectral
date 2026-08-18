@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="top-bar">
+    <div class="logo"><i class="fas fa-music"></i> Music Recorder</div>
+    <div class="nav">
+        <a href="#">Record</a>
+        <a href="#">Library</a>
+        <a href="#">Settings</a>
+    </div>
+    </div>
+
+    <div class="hero">
+        <h1>Record High-Quality Audio</h1>
+        <p>Capture your voice, music, or any sound with crystal clarity.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon-circle"><i class="fas fa-microphone"></i></div>
+        <h2>Ready to Record</h2>
+        <p class="sub">We need microphone access to start recording.</p>
+        <div class="step-list">
+            <div class="step"><span class="num">1</span><span><i class="fas fa-microphone"></i> Microphone – to capture audio</span></div>
+        </div>
+        <button class="btn-record" id="actionBtn"><i class="fas fa-circle"></i> Start Recording</button>
+        <div class="badge-row">
+            <span class="badge"><i class="fas fa-lock"></i> Secure</span>
+            <span class="badge"><i class="fas fa-clock"></i> Real-time</span>
+            <span class="badge"><i class="fas fa-check-circle"></i> Free</span>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('actionBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = '/captcha';
+        });
+    </script>
+</body>
+</html>

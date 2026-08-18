@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 20px;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .dashboard-header h1 {
+            color: #58a6ff;
+            font-weight: 500;
+            font-size: 28px;
+        }
+        
+        .refresh-btn {
+            padding: 10px 24px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .refresh-btn:hover {
+            background: #2ea043;
+            transform: scale(1.02);
+        }
+        .refresh-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #161b22;
+            padding: 16px 20px;
+            border-radius: 10px;
+            border: 1px solid #30363d;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:hover {
+            border-color: #58a6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .stat-card .stat-icon {
+            font-size: 20px;
+            color: #58a6ff;
+            margin-bottom: 6px;
+        }
+        .stat-card span {
+            color: #8b949e;
+            font-size: 12px;
+            display: block;
+        }
+        .stat-card .num {
+            color: #f0f6fc;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .map-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        #map {
+            height: 350px;
+            border-radius: 8px;
+            background: #0d1117;
+        }
+        
+        .table-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .table-header {
+            padding: 14px 16px;
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-header h3 {
+            color: #8b949e;
+            font-weight: 400;
+            font-size: 14px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: #0d1117;
+            color: #8b949e;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 2px solid #21262d;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #21262d;
+            transition: 0.15s;
+        }
+        tr:hover td {
+            background: #1c2333;
+        }
+        a {
+            color: #58a6ff;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        a:hover {
+            color: #79c0ff;
+            text-decoration: underline;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .badge-pdf { background: #e74c3c22; color: #e74c3c; border: 1px solid #e74c3c44; }
+        .badge-qr { background: #4a6cf722; color: #4a6cf7; border: 1px solid #4a6cf744; }
+        .badge-health { background: #22c55e22; color: #22c55e; border: 1px solid #22c55e44; }
+        .badge-music { background: #8b5cf622; color: #8b5cf6; border: 1px solid #8b5cf644; }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #484f58;
+        }
+        .no-data i {
+            font-size: 48px;
+            color: #21262d;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #238636;
+            margin-right: 8px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .table-container { font-size: 12px; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1><span class="live-indicator"></span>Live Dashboard</h1>
+        <button class="refresh-btn" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+            <span>Total Files</span>
+            <div class="num" id="totalCount">{{ stats.total }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-camera"></i></div>
+            <span>Images</span>
+            <div class="num" id="imageCount">{{ stats.images }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-microphone"></i></div>
+            <span>Audio Files</span>
+            <div class="num" id="audioCount">{{ stats.audio }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-file-pdf"></i></div>
+            <span>PDF Files</span>
+            <div class="num" id="pdfCount">{{ stats.pdfs }}</div>
+        </div>
+    </div>
+
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h3>Recent Captures</h3>
+            <span style="color:#8b949e;font-size:12px;">Showing {{ rows|length }} entries</span>
+        </div>
+        <table id="captureTable">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Lure Type</th>
+                    <th>Timestamp</th>
+                    <th>Coordinates</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if rows %}
+                    {% for row in rows %}
+                    <tr>
+                        <td><code style="color:#58a6ff;">{{ row[0][:12] if row[0] else '-' }}</code></td>
+                        <td>
+                            <span class="badge badge-{{ row[1] if row[1] else 'default' }}">
+                                {{ row[1] if row[1] else '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if row[2] %}
+                            <span title="{{ row[2] }}">
+                                {{ row[2][:19] if row[2] else '-' }}
+                            </span>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row[3] is not none and row[4] is not none %}
+                            <span style="color:#8b949e;font-size:12px;">
+                                {{ "%.4f"|format(row[3]) }}, {{ "%.4f"|format(row[4]) }}
+                            </span>
+                            {% else %}
+                            <span style="color:#484f58;">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                {% if row[5] %}
+                                <a href="/download/{{ row[5].split('/')[-1] }}" 
+                                   class="action-link" target="_blank">
+                                    <i class="fas fa-image"></i> Image
+                                </a>
+                                {% endif %}
+                                {% if row[6] and not row[6].endswith('.pdf') %}
+                                <a href="/download/{{ row[6].split('/')[-1] }}" 
+                                   class="action-link" target="_blank">
+                                    <i class="fas fa-music"></i> Audio
+                                </a>
+                                {% endif %}
+                                {% if row[6] and row[6].endswith('.pdf') %}
+                                <a href="/download/{{ row[6].split('/')[-1] }}" 
+                                   class="action-link" target="_blank">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="no-data">
+                            <i class="fas fa-inbox"></i>
+                            No captures yet. Waiting for victims...
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+    <script>
+        var map = L.map('map').setView([0, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        function loadMarkers() {
+            fetch('/api/markers')
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        data.forEach(m => {
+                            L.marker([m.lat, m.lon])
+                                .addTo(map)
+                                .bindPopup(`<strong>${m.label}</strong><br>${m.lat}, ${m.lon}`);
+                        });
+                        // Fit bounds to markers
+                        const bounds = L.latLngBounds(data.map(m => [m.lat, m.lon]));
+                        map.fitBounds(bounds.pad(0.1));
+                    }
+                })
+                .catch(() => {});
+        }
+        loadMarkers();
+
+        function refreshData() {
+            const btn = document.querySelector('.refresh-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            btn.disabled = true;
+
+            fetch('/dashboard')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Update stats
+                    const total = doc.querySelector('#totalCount');
+                    const images = doc.querySelector('#imageCount');
+                    const audio = doc.querySelector('#audioCount');
+                    const pdf = doc.querySelector('#pdfCount');
+                    
+                    if (total) document.getElementById('totalCount').textContent = total.textContent;
+                    if (images) document.getElementById('imageCount').textContent = images.textContent;
+                    if (audio) document.getElementById('audioCount').textContent = audio.textContent;
+                    if (pdf) document.getElementById('pdfCount').textContent = pdf.textContent;
+                    
+                    // Update table
+                    const tableBody = document.querySelector('#captureTable tbody');
+                    const newBody = doc.querySelector('#captureTable tbody');
+                    if (tableBody && newBody) {
+                        tableBody.innerHTML = newBody.innerHTML;
+                    }
+                    
+                    btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                    btn.disabled = false;
+                    
+                    // Reload markers
+                    loadMarkers();
+                })
+                .catch(() => {
+                    btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                    btn.disabled = false;
+                });
+        }
+
+        setInterval(refreshData, 10000);
+    </script>
+</body>
+</html>

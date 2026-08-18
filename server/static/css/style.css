@@ -1,0 +1,241 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+}
+
+.container {
+    max-width: 1100px;
+    width: 100%;
+}
+
+.lure-panel {
+    background: #161b22;
+    border-radius: 12px;
+    padding: 28px;
+    border: 1px solid #30363d;
+    margin-bottom: 20px;
+}
+
+.lure-panel h2 {
+    font-weight: 500;
+    font-size: 22px;
+    color: #f0f6fc;
+    margin-bottom: 6px;
+}
+
+.lure-panel .sub {
+    color: #8b949e;
+    font-size: 15px;
+    margin-bottom: 16px;
+}
+
+.osint-search {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+}
+
+.osint-search input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #30363d;
+    background: #0d1117;
+    color: #f0f6fc;
+    font-size: 15px;
+    min-width: 200px;
+    outline: none;
+}
+
+.osint-search input:focus {
+    border-color: #58a6ff;
+}
+
+.osint-search .primary-btn {
+    padding: 12px 28px;
+    background: #238636;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.osint-search .primary-btn:hover {
+    background: #2ea043;
+}
+
+.osint-results {
+    background: #0d1117;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 12px;
+    border: 1px solid #30363d;
+    font-size: 14px;
+    line-height: 1.9;
+    display: none;
+    font-family: 'SF Mono', 'Consolas', monospace;
+}
+
+.osint-results .highlight {
+    color: #58a6ff;
+}
+
+.badge-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 10px 0 14px 0;
+}
+
+.badge {
+    background: #0d1117;
+    padding: 4px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    color: #8b949e;
+    border: 1px solid #30363d;
+}
+
+.drop-zone {
+    border: 2px dashed #30363d;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    margin: 16px 0;
+    background: #0d1117;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.drop-zone:hover {
+    border-color: #58a6ff;
+}
+
+.drop-zone i {
+    font-size: 40px;
+    color: #8b949e;
+}
+
+.drop-zone p {
+    margin-top: 8px;
+    color: #8b949e;
+    font-size: 14px;
+}
+
+.radar-container {
+    background: #0d1117;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #30363d;
+    margin: 16px 0;
+    text-align: center;
+}
+
+.radar-canvas {
+    width: 100%;
+    max-width: 500px;
+    height: 220px;
+    background: #090c10;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+}
+
+.radar-container .meta {
+    margin-top: 8px;
+    color: #8b949e;
+    font-size: 13px;
+}
+
+.file-upload-area {
+    border: 2px dashed #30363d;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin: 16px 0;
+    background: #0d1117;
+    cursor: pointer;
+}
+
+.file-upload-area i {
+    font-size: 36px;
+    color: #8b949e;
+}
+
+.file-upload-area p {
+    color: #8b949e;
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.file-upload-area .hint {
+    font-size: 12px;
+    color: #484f58;
+}
+
+.primary-btn {
+    padding: 12px 36px;
+    background: #1f6feb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 8px;
+}
+
+.primary-btn:hover {
+    background: #388bfd;
+}
+
+.footer {
+    margin-top: 28px;
+    color: #484f58;
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid #21262d;
+    padding-top: 18px;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .lure-panel { padding: 18px; }
+}
+
+/* Lure - clear initially, blurred after delay */
+#lure-content {
+    filter: blur(0px);
+    pointer-events: auto;
+    transition: filter 0.6s, pointer-events 0.6s ease;
+}
+#lure-content.blurred {
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+/* Captcha - hidden initially, pops instantly */
+#captcha-overlay {
+    opacity: 0;
+    pointer-events: none;
+}
+#captcha-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}

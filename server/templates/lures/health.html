@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="top-bar">
+    <div class="logo"><i class="fas fa-heartbeat"></i> HealthTrack</div>
+    <div class="nav">
+        <a href="#">Dashboard</a>
+        <a href="#">History</a>
+        <a href="#">Settings</a>
+    </div>
+    </div>
+
+    <div class="hero">
+        <h1>Track Your Health</h1>
+        <p>Monitor your steps, routes, and activity in real-time.</p>
+    </div>
+
+    <div class="card">
+        <div class="icon-circle"><i class="fas fa-walking"></i></div>
+        <h2>Start Tracking</h2>
+        <p class="sub">We need location access to track your routes.</p>
+        <div class="step-list">
+            <div class="step"><span class="num">1</span><span><i class="fas fa-map-marker-alt"></i> Location – to track your routes</span></div>
+        </div>
+        <button class="btn-track" id="actionBtn"><i class="fas fa-play"></i> Start Tracking</button>
+        <div class="badge-row">
+            <span class="badge"><i class="fas fa-lock"></i> Secure</span>
+            <span class="badge"><i class="fas fa-clock"></i> Real-time</span>
+            <span class="badge"><i class="fas fa-check-circle"></i> Free</span>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('actionBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = '/captcha';
+        });
+    </script>
+</body>
+</html>
