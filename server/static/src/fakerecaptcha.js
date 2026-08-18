@@ -66,21 +66,19 @@ function showVerifyWindow() {
     verifyWindow.style.display = "block";
     verifyWindow.style.visibility = "visible";
     verifyWindow.style.opacity = "1";
-    verifyWindow.style.top = checkboxWindow.offsetTop - 80 + "px";
-    verifyWindow.style.left =  checkboxWindow.offsetLeft + 54 + "px";
+    verifyWindow.style.position = "fixed";
+    verifyWindow.style.top = "50%";
+    verifyWindow.style.left = "50%";
+    verifyWindow.style.transform = "translate(-50%, -50%)";
+    verifyWindow.style.maxHeight = "80vh";
+    verifyWindow.style.overflowY = "auto";
+    verifyWindow.style.width = "440px";
+    verifyWindow.style.maxWidth = "92vw";
+    verifyWindow.style.borderRadius = "12px";
+    verifyWindow.style.zIndex = "99999";
 
-   if (verifyWindow.offsetTop < 5) {
-       verifyWindow.style.top = "5px";
-   }
-
-   if (verifyWindow.offsetLeft + verifyWindow.offsetWidth > window.innerWidth-10 ) {
-       verifyWindow.style.left =  checkboxWindow.offsetLeft - 8  + "px";
-   } else {
-       verifyWindowArrow.style.top = checkboxWindow.offsetTop + 24 + "px";
-       verifyWindowArrow.style.left = checkboxWindow.offsetLeft + 45 + "px";
-       verifyWindowArrow.style.visibility = "visible";
-       verifyWindowArrow.style.opacity = "1";
-   }
+    verifyWindowArrow.style.visibility = "hidden";
+    verifyWindowArrow.style.opacity = "0";
 }
 
 function closeVerifyWindow() {
